@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pore Zen — 睡前毛孔靜謐 ASMR 原型</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="phone-shell" id="phoneShell">
+    <!-- Top Floating Bedtime Header -->
+    <header class="top-bar">
+      <div class="case-switcher" role="tablist" aria-label="療程個案切換">
+        <button class="case-pill active" data-case="face" role="tab" aria-selected="true">T字位與面頰</button>
+        <button class="case-pill" data-case="ear" role="tab" aria-selected="false">耳背巨型特寫</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-pill desktop-only-pill" id="layoutModeBtn" title="切換電腦寬屏／手機直屏">
+          <span id="layoutModeLabel">電腦大畫面</span>
+        </button>
+        <button class="icon-pill" id="ambienceBtn" title="切換睡前白噪音">
+          <span class="sound-dot" id="soundDot"></span>
+          <span id="ambienceLabel">雨聲</span>
+        </button>
+        <button class="icon-pill icon-only" id="resetBtn" title="重新開始此療程" aria-label="重新開始">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Minimalist 5-Step SPA Progress Indicator -->
+    <nav class="step-strip" id="stepStrip" aria-label="SPA 步驟">
+      <button class="step-dot active" data-step="0"><span class="dot"></span><span class="lbl">潔面</span></button>
+      <div class="step-line"></div>
+      <button class="step-dot" data-step="1"><span class="dot"></span><span class="lbl">蒸氣</span></button>
+      <div class="step-line"></div>
+      <button class="step-dot" data-step="2"><span class="dot"></span><span class="lbl">清瘡</span></button>
+      <div class="step-line"></div>
+      <button class="step-dot" data-step="3"><span class="dot"></span><span class="lbl">鎮靜</span></button>
+      <div class="step-line"></div>
+      <button class="step-dot" data-step="4"><span class="dot"></span><span class="lbl">對比</span></button>
+    </nav>
+
+    <!-- Main Interactive Skin Canvas Viewport -->
+    <main class="viewport" id="viewport">
+      <canvas id="skinCanvas"></canvas>
+
+      <!-- Soft Subtle Whisper Toast (Zen minimal feedback) -->
+      <div class="whisper-pill" id="whisperPill">
+        <span id="whisperText">畫圈輕揉，以綿密泡沫溶解油光</span>
+      </div>
+
+      <!-- Floating Zoom & Pan Helper (visible mainly in Extract step) -->
+      <div class="zoom-controls hidden" id="zoomControls">
+        <button class="zoom-btn" id="zoomOutBtn" title="縮小鏡頭">−</button>
+        <button class="zoom-btn zoom-readout" id="zoomResetBtn" title="切換全景／微距">1.6×</button>
+        <button class="zoom-btn" id="zoomInBtn" title="放大微距">+</button>
+      </div>
+
+      <!-- Subtle Extraction Counter Pill -->
+      <div class="extract-counter hidden" id="extractCounter">
+        <span class="counter-ring" id="counterText">0 / 8</span>
+      </div>
+
+      <!-- Before / After Interactive Divider Overlay (Step 4) -->
+      <div class="reveal-overlay hidden" id="revealOverlay">
+        <div class="reveal-badge reveal-before">療程前</div>
+        <div class="reveal-badge reveal-after">療程後</div>
+        <div class="reveal-line" id="revealLine">
+          <div class="reveal-handle" id="revealHandle" aria-label="拖動對比療程前後">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M9 7l-5 5 5 5" />
+              <path d="M15 7l5 5-5 5" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gentle Bedtime Welcome Gate (unlocks Web Audio cleanly on first tap) -->
+      <div class="welcome-scrim" id="welcomeScrim">
+        <div class="welcome-card">
+          <div class="welcome-moon">☾</div>
+          <h1 class="welcome-title">Pore Zen</h1>
+          <p class="welcome-sub">睡前毛孔靜謐 · 半寫實 ASMR SPA</p>
+          <p class="welcome-desc">建議戴上耳機，由潔面、溫熱蒸氣到微距清瘡與鎮靜修復，享受零壓力的睡前放鬆儀式。</p>
+          <button class="start-btn" id="startBtn">開始今晚療程</button>
+          <div class="welcome-meta">支援滑鼠拖拉與手機觸控 · 零失敗純粹解壓</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Glass Tool Dock -->
+    <footer class="bottom-dock" id="bottomDock">
+      <!-- Progress Bar for Cleanse / Steam / Soothe -->
+      <div class="phase-panel" id="phasePanel">
+        <div class="phase-info">
+          <span class="phase-title" id="phaseTitle">步驟一 · 胺基酸潔面泡沫</span>
+          <span class="phase-pct" id="phasePct">0%</span>
+        </div>
+        <div class="phase-bar-track">
+          <div class="phase-bar-fill" id="phaseBarFill"></div>
+        </div>
+        <div class="phase-actions">
+          <span class="phase-hint" id="phaseHint">於皮膚上打圈滑動以軟化並洗淨皮脂</span>
+          <button class="next-step-btn hidden" id="nextStepBtn">下一步 →</button>
+        </div>
+      </div>
+
+      <!-- Multi-Tool Bar for Extraction Step -->
+      <div class="tools-panel hidden" id="toolsPanel">
+        <div class="tool-grid" id="toolGrid">
+          <button class="tool-btn active" data-tool="extractor">
+            <div class="tool-icon">
+              <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="29" x2="23" y2="13" />
+                <ellipse cx="26.5" cy="9.5" rx="4.2" ry="2.8" transform="rotate(-45 26.5 9.5)" />
+                <line x1="11" y1="25" x2="14" y2="22" stroke-width="2.6" />
+              </svg>
+            </div>
+            <span class="tool-name">暗瘡針</span>
+            <span class="tool-sub">白頭／閉口 · [1]</span>
+          </button>
+
+          <button class="tool-btn" data-tool="tweezers">
+            <div class="tool-icon">
+              <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 29 C14 23, 21 15, 29 8" />
+                <path d="M11 31 C17 24, 24 17, 29 8" />
+                <path d="M26 11 C28 9, 29 8, 28 6" />
+              </svg>
+            </div>
+            <span class="tool-name">黑頭夾</span>
+            <span class="tool-sub">黑頭／倒生毛 · [2]</span>
+          </button>
+
+          <button class="tool-btn" data-tool="swabs">
+            <div class="tool-icon">
+              <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <line x1="9" y1="29" x2="17" y2="15" />
+                <ellipse cx="18.3" cy="12.5" rx="2.7" ry="4" transform="rotate(28 18.3 12.5)" fill="currentColor" fill-opacity="0.2" />
+                <line x1="27" y1="29" x2="19" y2="15" />
+                <ellipse cx="17.7" cy="12.5" rx="2.7" ry="4" transform="rotate(-28 17.7 12.5)" fill="currentColor" fill-opacity="0.2" />
+              </svg>
+            </div>
+            <span class="tool-name">棉花棒</span>
+            <span class="tool-sub">雙側擠壓 · [3]</span>
+          </button>
+
+          <button class="tool-btn" data-tool="gauze">
+            <div class="tool-icon">
+              <svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                <rect x="8" y="9" width="20" height="18" rx="3.5" fill="currentColor" fill-opacity="0.1" />
+                <path d="M13 9v18M18 9v18M23 9v18M8 14h20M8 18h20M8 22h20" stroke-opacity="0.45" stroke-width="1" />
+              </svg>
+            </div>
+            <span class="tool-name">無菌紗布</span>
+            <span class="tool-sub">輕拭分泌物 · [4]</span>
+          </button>
+        </div>
+        <div class="extract-footer">
+          <span class="tool-tip" id="toolTip">暗瘡針：對準白頭或閉口按住輕推，擠出飽滿油脂</span>
+          <button class="next-step-btn hidden" id="finishExtractBtn">去鎮靜修護 →</button>
+        </div>
+      </div>
+
+      <!-- Final Bedtime Reveal Dock (Step 4) -->
+      <div class="reveal-panel hidden" id="revealPanel">
+        <div class="reveal-copy">
+          <div class="reveal-heading">療程完成 · 肌膚重歸清透柔滑</div>
+          <div class="reveal-sub">左右滑動畫面對比前後變化，或停留於夜雨聲中安心入眠</div>
+        </div>
+        <div class="reveal-actions">
+          <button class="secondary-btn" id="replayCaseBtn">再做一次</button>
+          <button class="primary-btn" id="switchCaseBtn">切換另一部位</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Desktop subtle sidebar hint for testers -->
+  <aside class="desktop-guide" id="desktopGuide">
+    <div class="guide-badge">電腦／手機跨平台試玩版</div>
+    <h2>Pore Zen（毛孔靜謐）</h2>
+    <p>完全支援<strong>電腦滑鼠／觸控板＋鍵盤快捷鍵</strong>及<strong>手機觸控</strong>。點上方「電腦大畫面」可切換寬屏沉浸模式。</p>
+    <ul>
+      <li><strong>潔面 / 蒸氣 / 鎮靜</strong>：滑鼠左鍵按住打圈掃動。</li>
+      <li><strong>暗瘡針 [1]</strong>：對準白頭長按加壓擠出；閉口先輕點開口再按壓推出。</li>
+      <li><strong>彎頭黑頭夾 [2]</strong>：按住黑頭頂部<strong>往外慢拉</strong>連根拔起；倒生毛先輕撥挑出毛環再拔除。</li>
+      <li><strong>雙棉花棒 [3]</strong>：對準熟透白頭按住，雙側夾擠。</li>
+      <li><strong>無菌紗布 [4]</strong>：輕掃抹淨擠出的分泌物。</li>
+      <li><strong>電腦微距控制</strong>：滾輪 / <code>+</code> <code>-</code> 縮放；<strong>右鍵拖動</strong>或按住 <code>Space</code> 拖動即可隨時移動鏡頭；<code>Tab</code> 切換部位。</li>
+    </ul>
+  </aside>
+
+  <script src="audio.js"></script>
+  <script src="cases.js"></script>
+  <script src="skinRenderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
